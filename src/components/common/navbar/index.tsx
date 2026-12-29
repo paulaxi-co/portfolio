@@ -22,12 +22,12 @@ export const items = [
   {
     id: 'about',
     label: 'About',
-    href: '/about'
+    href: '/#about'
   },
   {
     id: 'projects',
     label: 'Projects',
-    href: '/project'
+    href: '/#history'
   },
   {
     id: 'contact',
@@ -101,7 +101,9 @@ export function Navbar({ selected, onChange, className }: NavbarProps) {
   const handleClick = (item: Item) => {
     onChange?.(item.id);
     setIsMenuOpen(false);
-    router.push(item.href);
+    // The home page is a static document, so leave the Next.js router to reach it.
+    if (item.href.startsWith('/')) window.location.assign(item.href);
+    else router.push(item.href);
   }
 
   return (
