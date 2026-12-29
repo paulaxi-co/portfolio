@@ -273,7 +273,7 @@ const mkCar = (paintC, open) => { const c = new T.Group(), P = mat(paintC, { rou
   g.userData.miss = () => sel && pick(sel);
   g.userData.focus = () => { let k = 0; const L = []; it.forEach(o => { if (o.userData.sel > .01) { L.push(o); k = Math.max(k, o.userData.sel); } }); for (const q in snap) if (snap[q].visible) L.push(snap[q]); cv.classList.toggle('focus', !!sel && act === 6); return k > .01 ? { L, k: clamp(k) } : null; };
   let nx = 0; $('#sayN').onclick = () => { pick(it[nx++ % it.length]); }; g.userData.hit = m => { const o = m.userData.o; nx = it.indexOf(o) + 1; pick(o); };
-  const SD = [[-.72, -.14], [-.98, .4], [-.46, .42], [-.5, 1.26], [0, .2], [.5, 1.26], [.46, .42], [.98, .46], [.72, -.12], [-.98, -.5], [-.76, .84], [.76, .86], [.98, -.44]], SA = [[-.72, .12], [-1, .72], [-.45, .72], [-.23, 1.3], [0, 1.52], [.23, 1.3], [.45, .72], [1, .72], [.72, .12], [-1, -.36], [-.72, 1.2], [.72, 1.2], [1, -.36]], SP = [[-1, .58], [-.5, .94], [-1, 1.2], [-.5, 1.6], [0, 1.28], [.5, 1.6], [1, 1.2], [.5, .94], [1, .58], [-.5, 2.2], [-1, 1.85], [1, 1.85], [.5, 2.2]];
+  const SD = [[-.72, -.14], [-.98, .4], [-.46, .42], [-.5, 1.26], [0, .64], [.5, 1.26], [.46, .42], [.98, .46], [.72, -.12], [-.98, -.5], [-.76, .84], [.76, .86], [.98, -.44]], SA = [[-.72, .12], [-1, .72], [-.45, .72], [-.23, 1.3], [0, 1.52], [.23, 1.3], [.45, .72], [1, .72], [.72, .12], [-1, -.36], [-.72, 1.2], [.72, 1.2], [1, -.36]], SP = [[-1, .58], [-.5, .94], [-1, 1.2], [-.5, 1.6], [0, 1.28], [.5, 1.6], [1, 1.2], [.5, .94], [1, .58], [-.5, 2.2], [-1, 1.85], [1, 1.85], [.5, 2.2]];
   tick[6] = (t, q, e) => { const vis = 2 * Math.tan(cam.fov * Math.PI / 360) * cam.position.z * cam.aspect / world.scale.x, rx = clamp(vis / 2 - .62, 1.25, 4.05), roomy = rx > 1.95, sz = roomy ? .74 * clamp(rx / 3.3, .72, 1) : clamp(rx / 2.7, .46, .72);
     it.forEach((o, i) => { const u = o.userData, f = clamp((e - .3 - i * .022) / .42), up = ss(0, .5, f), s = ss(.42, 1, f), [sx, sy2] = (!roomy ? SP : small || rx < 3.5 ? SA : SD)[i]; u.w = lerp(u.w, over && over.userData.o === o ? 1 : 0, .16); o.visible = f > 0;
       const bx = sx * rx, by = sy2 + (small && roomy ? .22 : 0) + Math.sin(t * 1.1 + i * 1.4) * .06 * s, y = i === 4 ? lerp(-1, by, up) : lerp(lerp(-1, 1.5, up), by, ss(.35, 1, s));
@@ -331,7 +331,7 @@ const frame = now => {
   document.body.style.color = 'var(--ink)';
   // box pose
   const heroOut = a === 0 ? ss(.1, 1, q) : 0, open = v !== a ? 0 : a === 0 ? (tapped ? e : 0) : a === 7 ? (.16 + Math.sin(t * 2) * .03) * e : e;
-  cur.open += clamp((open - cur.open) * .16, -.034, .034) * Math.min(2.5, dt * 60); if (cur.hold !== undefined) cur.open = cur.hold; cur.max = lerp(cur.max, v > 0 && v < 6 ? 2.9 : v === 6 && small ? 2.7 : 2.35, .2); setOpen(cur.open, cur.max); const shut = 1 - ss(0, .24, cur.open);
+  cur.open += clamp((open - cur.open) * .16, -.034, .034) * Math.min(2.5, dt * 60); if (cur.hold !== undefined) cur.open = cur.hold; cur.max = lerp(cur.max, v > 0 && v < 6 ? 2.9 : v === 6 ? (small ? 2.7 : 2.6) : 2.35, .2); setOpen(cur.open, cur.max); const shut = 1 - ss(0, .24, cur.open);
   dragR += dragV; dragV *= .93; if (!down) dragR *= mid ? .97 : .985;
   const big = !mid; const sc = lerp(big ? [.8, , , , , , .74, small ? .92 : 1][a] : .78, big ? [.74, , , , , , .74, 1][a] : .72, cur.open);
   world.scale.setScalar(lerp(world.scale.x, small ? (mid ? .62 : a === 6 ? .84 : a === 7 ? .72 : a === 0 ? fit.s : .82) : a === 7 ? clamp((H - 330) / 700, .44, .72) : mid ? lerp(.84, 1, clamp((W / H - 1.25) / .35)) : 1, .1));
