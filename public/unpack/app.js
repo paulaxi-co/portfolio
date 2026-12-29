@@ -306,12 +306,22 @@ const cv = document.documentElement, hist = $('#history'); cv.classList.add('gl'
 const bare = e => !e.target.closest('a,button,dialog,#say,#load,.solid,.nav');
 addEventListener('mousedown', e => { if (bare(e) && !e.target.closest('p,h1,h2')) e.preventDefault(); });
 const copy = secs.map(s => $('.c', s) || (s.id === 'top' ? $('.lo', s) : null));
-const cast = e => { pt.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1); ray.setFromCamera(pt, cam); return ray; };
+const cast = (e, dx = 0, dy = 0) => { const r = R.domElement.getBoundingClientRect(); pt.set((e.clientX + dx - r.left) / r.width * 2 - 1, -((e.clientY + dy - r.top) / r.height) * 2 + 1); ray.setFromCamera(pt, cam); return ray; };
 let down = null;
 addEventListener('pointermove', e => { mx = e.clientX / W - .5; my = e.clientY / H - .5; if (down) { dragV = (e.clientX - down.l) * .006; down.l = e.clientX; } if (!bare(e)) { over = null; cv.style.cursor = ''; return; } const h = cast(e).intersectObjects(hot[act] || [], false)[0]; over = h ? h.object : null; const b = act === 0 ? ray.intersectObject(box, true)[0] : null; cv.style.cursor = over || b ? 'pointer' : ''; });
 addEventListener('pointerdown', e => { if (bare(e)) down = { x: e.clientX, y: e.clientY, l: e.clientX }; }); addEventListener('pointerup', () => { down = null; }); addEventListener('pointercancel', () => { down = null; });
-let px = 0; addEventListener('pointerdown', e => px = e.clientX, true);
-addEventListener('click', e => { if (!bare(e) || Math.abs(e.clientX - px) > 8) return; cast(e); const h = ray.intersectObjects(hot[act] || [], true)[0]; if (h && sets[act].userData.hit) return sets[act].userData.hit(h.object); if (act === 6) return sets[6].userData.miss(); if (act === 0 && ray.intersectObject(box, true)[0]) { tapped = !tapped; to(sets[0].userData, { out: tapped ? 1 : 0 }, 900, tapped ? 'back' : 'out'); box.userData.hop = 1; to(box.userData, { hop: 0 }, 700, 'bounce'); } });
+// Taps are read from pointer events: Safari on iPhone sends no click for plain sections, only for buttons and links.
+// A finger is wider than a cursor, so a near miss looks around the touch point too.
+let tap = null; const NEAR = [[0, 0], [0, -14], [14, 0], [-14, 0], [0, 14], [18, -18], [-18, -18], [18, 18], [-18, 18]];
+const poke = e => {
+  const spots = e.pointerType === 'mouse' ? NEAR.slice(0, 1) : NEAR;
+  for (const [dx, dy] of spots) { const h = cast(e, dx, dy).intersectObjects(hot[act] || [], true)[0]; if (h && sets[act].userData.hit) return sets[act].userData.hit(h.object); }
+  if (act === 6) return sets[6].userData.miss();
+  if (act === 0 && cast(e).intersectObject(box, true)[0]) { tapped = !tapped; to(sets[0].userData, { out: tapped ? 1 : 0 }, 900, tapped ? 'back' : 'out'); box.userData.hop = 1; to(box.userData, { hop: 0 }, 700, 'bounce'); }
+};
+addEventListener('pointerdown', e => { tap = e.isPrimary && e.button === 0 && bare(e) ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+addEventListener('pointercancel', () => { tap = null; });
+addEventListener('pointerup', e => { const d = tap; tap = null; if (d && bare(e) && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && performance.now() - d.t < 800) poke(e); if (e.pointerType !== 'mouse') over = null; });
 box.userData.hop = 0;
 /* focus: everything except the chosen thing is drawn soft, then the chosen thing sharp on top */
 const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), qm = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: T.NoBlending, uniforms: { t: { value: rt.texture }, px: { value: new T.Vector2() }, k: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D t; uniform vec2 px; uniform float k; void main(){ vec4 c = vec4(0.); for (int i = 0; i < 40; i++) { float f = float(i), r = sqrt((f + .5) / 40.), a = f * 2.39996; c += texture2D(t, u + px * r * k * vec2(cos(a), sin(a))); } c /= 40.; vec3 l = c.a > .001 ? clamp(c.rgb / c.a, 0., 1.) : vec3(0.); vec3 g = mix(l * 12.92, 1.055 * pow(l, vec3(.41667)) - .055, step(.0031308, l)); float a = c.a * (1. - .3 * k); gl_FragColor = vec4(g * a, a); }' }); qs.add(new T.Mesh(new T.PlaneGeometry(2, 2), qm)); scene.traverse(o => { if (o.isLight) o.layers.enable(1); });
