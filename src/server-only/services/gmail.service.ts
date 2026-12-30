@@ -3,18 +3,6 @@ import { gmail_v1, google } from 'googleapis';
 import { IEmailDTO } from '../models/email.dto';
 import { GoogleAuth } from 'google-auth-library';
 
-function printObject(obj: unknown, oKey: string = 'empty') {
-  if (obj && typeof obj === 'object') {
-    for (const key of Object.keys(obj)) {
-      printObject(obj[key as keyof typeof obj], `${oKey} - ${key}`);
-    }
-  } else {
-    console.log(`${oKey} - ${obj}`)
-  }
-
-
-}
-
 class GmailService {
 
   gmail: gmail_v1.Gmail;
@@ -41,15 +29,17 @@ class GmailService {
   }
 
 
-  makeEmail(to: string, from: string, subject: string, message: string) {
+  makeEmail(to: string, from: string, replyTo: string, subject: string, message: string) {
     const str = [
       `To: ${to}`,
       `From: ${from}`,
-      `Subject: ${subject}`,
+      `Reply-To: ${replyTo}`,
+      `Subject: =?UTF-8?B?${Buffer.from(subject).toString('base64')}?=`,
       `MIME-Version: 1.0`,
       `Content-Type: text/plain; charset="UTF-8"`,
+      `Content-Transfer-Encoding: base64`,
       ``,
-      message,
+      Buffer.from(message).toString('base64').replace(/.{76}/g, '$&\r\n'),
     ].join('\r\n');
 
     // Gmail API expects base64url encoded string:
@@ -69,11 +59,12 @@ class GmailService {
       await this.gmail.users.messages.send({
         userId: 'me',
         requestBody: {
-          raw: this.makeEmail(this.user, this.user, 'Message in contact form', `${message}\n\nFrom: ${name}<${email}>`)
+          raw: this.makeEmail(this.user, this.user, email, 'Message from your portfolio', `${message}\n\nFrom: ${name} <${email}>`)
         }
       });
     } catch(err) {
-      printObject(err, 'exc')
+      // only the message: the full error can carry credentials
+      console.error('Contact email failed:', err instanceof Error ? err.message : 'unknown error')
       throw new Error("Error while sending the email")
     }
 

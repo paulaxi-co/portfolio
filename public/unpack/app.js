@@ -48,6 +48,31 @@ let swiped = false, sw = null; stage.addEventListener('touchstart', e => { sw = 
 stage.addEventListener('touchend', e => { if (!sw) return; const x = e.changedTouches[0].clientX - sw[0], y = e.changedTouches[0].clientY - sw[1]; sw = null; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.4) { swiped = true; setTimeout(() => { swiped = false; }, 400); showShot(shot + (x < 0 ? 1 : -1), x < 0 ? 1 : -1); } }, { passive: true });
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') showShot(shot + 1); else if (e.key === 'ArrowLeft') showShot(shot - 1, -1); else return; e.preventDefault(); });
 $('#closeCase').onclick = () => dlg.close(); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+// contact: a shipping label that sends a message. The box at the end shuts once it's on its way
+let sent = false;
+{
+  const d = $('#msg'), f = $('#mf'), say = $('#ms'), go = $('#mgo'), T1 = x => window.LANG ? window.LANG.t(x) : x;
+  const note = (txt, bad) => { say.textContent = txt ? T1(txt) : ''; say.classList.toggle('bad', !!bad); };
+  const bad = { name: 'I need a name for the label', email: 'This email looks incomplete', message: 'The box is empty. Tell me something' };
+  const check = i => { const v = i.value.trim(), ok = i.name === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) : !!v; i.setAttribute('aria-invalid', !ok); $('#e-' + i.name).textContent = ok ? '' : T1(bad[i.name]); return ok; };
+  const fields = ['name', 'email', 'message'].map(n => f.elements[n]);
+  $('#write').onclick = () => { d.classList.remove('done'); note(''); d.showModal(); document.body.style.overflow = 'hidden'; fields[0].focus(); };
+  d.onclose = () => { document.body.style.overflow = ''; };
+  $('#mx').onclick = $('#mok').onclick = () => d.close();
+  d.addEventListener('mousedown', e => { if (e.target === d) d.close(); });
+  fields.forEach(i => i.addEventListener('input', () => i.getAttribute('aria-invalid') === 'true' && check(i)));
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const wrong = fields.filter(i => !check(i)); if (wrong.length) { wrong[0].focus(); return; }
+    go.disabled = true; note('On its way...');
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fields[0].value.trim(), email: fields[1].value.trim(), message: fields[2].value.trim(), website: f.elements.website.value }) });
+      if (!r.ok) throw r.status;
+      const j = await r.json(); if (!j.ok) throw 0;
+      $('#mto').textContent = fields[1].value.trim(); f.reset(); note(''); d.classList.add('done'); $('#mok').focus(); sent = true;
+    } catch (err) { note(err === 429 ? 'That was a lot of boxes. Try again in a few minutes.' : 'This one didn\'t ship. Try again, or write to hi@paulaxi.co.', true); }
+    go.disabled = false;
+  });
+}
 dlg.onclose = () => { document.body.style.overflow = ''; };
 // the label stays until it is packed (or someone taps), then the view pulls back until it sits on the real box
 const reveal = aim => { const l = $('#load'); if (!l) return; if (!calm && !__load.skip && performance.now() - __load.t < 4550) return setTimeout(reveal, 60, aim);
@@ -79,7 +104,7 @@ matchMedia('(min-width:761px)').addEventListener('change', () => setMenu(false))
 addEventListener('scroll', dockNav, { passive: true }); addEventListener('resize', dockNav); dockNav();
 
 /* ---------- 3D ---------- */
-let small = false;
+let small = false, narrow = false; // narrow: the intro box has to fit between the title and the text
 let R; try { R = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true }); } catch (e) { $('#gl').remove(); }
 if (!R) { reveal(); $$('.play').forEach(p => p.hidden = true); }
 else Promise.all([document.fonts.load('800 38px FD'), document.fonts.load('600 38px FD'), document.fonts.load('600 21px FS'), document.fonts.load('400 21px FS')]).catch(() => {}).then(() => {
@@ -125,7 +150,7 @@ const flaps = [];
 const tapeT = kraft((x, w, h) => { x.fillStyle = '#efdcbc'; x.fillRect(0, h * .82, w, h * .18); });
 const flap = (ry, lift, lead) => { const p = new T.Group(); p.rotation.y = ry; p.position.y = S + lift; const h = new T.Group(); h.position.z = S / 2; const f = mesh(new T.BoxGeometry(S, th * .8, S / 2 - .005), [mPl, mPl, lead ? M(tapeT) : mPl, mIn, mPl, mPl]); f.position.z = -S / 4; h.add(f); p.add(h); box.add(p); flaps.push([h, lead]); if (lead) { f.geometry = f.geometry.clone(); const uv = f.geometry.attributes.uv; for (let i = 8; i < 12; i++) uv.setY(i, uv.getY(i)); } };
 flap(Math.PI / 2, 0, 0); flap(-Math.PI / 2, 0, 0); flap(0, .045, 1); flap(Math.PI, .045, 1);
-const setOpen = (o, max) => flaps.forEach(([h, l]) => { h.rotation.x = l ? ss(0, .3, o) * max : ss(.1, .38, o) * (max - .1); });
+const setOpen = (o, max) => flaps.forEach(([h, l]) => { h.rotation.x = l ? ss(0, .3, o) * max : ss(.19, .4, o) * (max - .1); });
 
 /* ---------- scenes ---------- */
 const sets = [], hot = []; // hot: clickable meshes per scene
@@ -325,9 +350,9 @@ const secs = []; $$('[data-s]').forEach(e => { secs[+e.dataset.s] = e; }); let g
  = [], W, H;
 // on narrow screens the intro box sizes itself to the gap between the title and the paragraph, in any language
 let fit = { s: .82, y: -1.2 };
-const fitHero = () => { const p = $('#top .pin').getBoundingClientRect().top, a = $('#top h1').getBoundingClientRect().bottom - p, b = $('#top .lo p').getBoundingClientRect().top - p, full = .242 * H, h = clamp(b - a - 56, .13 * H, Math.max(full, Math.min(.36 * H, .62 * W))), end = Math.min((a + b + h) / 2, b - 12); fit = { s: .82 * h / full, y: -1.2 + (.818 * H - end) / H * 2 * Math.tan(cam.fov * Math.PI / 360) * 12.6 }; };
-new MutationObserver(() => small && fitHero()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-const measure = () => { W = innerWidth; H = innerHeight; small = W < 761; R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); geo = secs.map(s => ({ t: s.getBoundingClientRect().top + scrollY, h: s.offsetHeight, r: s.classList.contains('r') })); if (small) fitHero(); };
+const fitHero = () => { const p = $('#top .pin').getBoundingClientRect().top, a = $('#top h1').getBoundingClientRect().bottom - p, b = $('#top .lo p').getBoundingClientRect().top - p, full = .242 * H, h = clamp(b - a - 56, .13 * H, Math.max(full, Math.min(.36 * H, .62 * W))), end = Math.min((a + b + h) / 2, b - 12); const v = 2 * Math.tan(cam.fov * Math.PI / 360); fit = small ? { s: .82 * h / full, y: -1.2 + (.818 * H - end) / H * v * 12.6 } : { s: h / (.36 * H), y: -1.78 + (.897 * H - end) / H * v * 10.8 }; };
+new MutationObserver(() => narrow && fitHero()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+const measure = () => { W = innerWidth; H = innerHeight; small = W < 761; narrow = W < 1000 || W < 1.42 * H; R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); geo = secs.map(s => ({ t: s.getBoundingClientRect().top + scrollY, h: s.offsetHeight, r: s.classList.contains('r') })); if (narrow) fitHero(); };
 addEventListener('resize', measure); new ResizeObserver(measure).observe(document.body);
 let sy = scrollY, over = null, act = 0, mx = 0, my = 0, dragV = 0, dragR = 0, tapped = false; const cur = { x: 0, open: 0, col: LOOK[0].map(c => c.clone()), show: 0, max: 2.35 };
 const ray = new T.Raycaster(), pt = new T.Vector2();
@@ -369,12 +394,12 @@ const frame = now => {
   const css = document.documentElement.style; css.setProperty('--bg', '#' + cur.col[0].getHexString(T.LinearSRGBColorSpace)); css.setProperty('--glow', '#' + cur.col[1].getHexString(T.LinearSRGBColorSpace)); css.setProperty('--ink', '#' + cur.col[2].getHexString(T.LinearSRGBColorSpace)); css.setProperty('--gx', (50 + cur.x * 11.5) + '%'); css.setProperty('--gy', small && mid ? '27%' : '50%');
   document.body.style.color = 'var(--ink)';
   // box pose
-  const heroOut = a === 0 ? ss(.1, 1, q) : 0, open = v !== a ? 0 : a === 0 ? (tapped ? e : 0) : a === 7 ? (.16 + Math.sin(t * 2) * .03) * e : e;
+  const heroOut = a === 0 ? ss(.1, 1, q) : 0, open = v !== a ? 0 : a === 0 ? (tapped ? e : 0) : a === 7 ? (sent ? 0 : (.16 + Math.sin(t * 2) * .03) * e) : e;
   cur.open += clamp((open - cur.open) * .16, -.034, .034) * Math.min(2.5, dt * 60); if (cur.hold !== undefined) cur.open = cur.hold; cur.max = lerp(cur.max, isScene(v) ? 2.9 : v === 6 ? (small ? 2.7 : 2.6) : 2.35, .2); setOpen(cur.open, cur.max); const shut = 1 - ss(0, .24, cur.open);
   dragR += dragV; dragV *= .93; if (!down) dragR *= mid ? .97 : .985;
   const big = !mid; const sc = lerp(big ? [.8, , , , , , .74, small ? .92 : 1][a] : .78, big ? [.74, , , , , , .74, 1][a] : .72, cur.open);
-  world.scale.setScalar(lerp(world.scale.x, small ? (mid ? .62 : a === 6 ? .84 : a === 7 ? .72 : a === 0 ? fit.s : .82) : a === 7 ? clamp((H - 330) / 700, .44, .72) : mid ? lerp(.84, 1, clamp((W / H - 1.25) / .35)) : 1, .1));
-  world.position.set(cur.x, lerp(world.position.y, mid ? (small ? 1.05 + clamp(.512 * H - copy[a].offsetTop, 0, .075 * H) / H * 7.2 : -1.8) : a === 6 ? (small ? -.75 : -1.3) : a === 7 ? (small ? -.75 : -1.95) : small ? fit.y : -1.78, .1), 0);
+  world.scale.setScalar(lerp(world.scale.x, small ? (mid ? .62 : a === 6 ? .84 : a === 7 ? clamp(H / 1180, .54, .72) : a === 0 ? fit.s : .82) : a === 7 ? clamp((H - 330 - W * .035) / 730, .44, .66) : mid ? lerp(.84, 1, clamp((W / H - 1.25) / .35)) : narrow && a === 0 ? fit.s : 1, .1));
+  world.position.set(cur.x, lerp(world.position.y, mid ? (small ? 1.05 + clamp(.512 * H - copy[a].offsetTop, 0, .075 * H) / H * 7.2 : -1.8) : a === 6 ? (small ? -.75 : -1.3) : a === 7 ? (small ? -.95 : -1.95) : narrow && a === 0 ? fit.y : -1.78, .1), 0);
   box.scale.setScalar(sc); const between = 1 - e; box.position.y = box.userData.hop * .7 + (mid ? shut * .5 : 0);
   box.rotation.y = -.5 + dragR + mx * .5 + Math.sin(t * .5) * .06 + (mid ? q * 1.2 + between * 2.4 * (q > .5 ? 1 : -1) : heroOut * 2.2); box.rotation.x = 0; box.rotation.z = mid ? shut * .1 : 0;
   // contents

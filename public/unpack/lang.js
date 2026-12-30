@@ -52,6 +52,22 @@ const ES = {
   'Conflict solved. The vet moves to 11:30.': 'Cruce resuelto. La veterinaria pasa a las 11:30.',
   // route
   'The route so far': 'La ruta hasta ahora',
+  "Write me a message": "Escríbeme un mensaje",
+  "To": "Para",
+  "Your name": "Tu nombre",
+  "Your email": "Tu correo",
+  "What's inside": "Qué va adentro",
+  "A role, a project, a complicated box...": "Una vacante, un proyecto, una caja complicada...",
+  "Send it over": "Enviar",
+  "Delivered": "Entregado",
+  "Your message is in my inbox. I'll write back to": "Tu mensaje ya está en mi correo. Te respondo a",
+  "Website": "Sitio web",
+  "On its way...": "En camino...",
+  "I need a name for the label": "Necesito un nombre para la etiqueta",
+  "This email looks incomplete": "Este correo parece incompleto",
+  "The box is empty. Tell me something": "La caja está vacía. Cuéntame algo",
+  "That was a lot of boxes. Try again in a few minutes.": "Fueron muchas cajas. Intenta de nuevo en unos minutos.",
+  "This one didn't ship. Try again, or write to hi@paulaxi.co.": "Este no salió. Intenta de nuevo o escríbeme a hi@paulaxi.co.",
   'View my CV': 'Ver mi CV',
   'Download PDF': 'Descargar PDF',
   'Clinical research software for two product teams. In CIRBI, documentation, personas and mockups for different parts of the platform, including a document editor, plus design system and WCAG 2.1 AA work. In Site ID, an easier advanced search, filters by metric and a link to Study Collaboration, another area of Advarra.': 'Software de investigación clínica para dos equipos de producto. En CIRBI, documentación, personas y mockups para distintas partes de la plataforma, incluido un editor de documentos, además de design system y WCAG 2.1 AA. En Site ID, una búsqueda avanzada más fácil, filtros por métrica y un enlace con Study Collaboration, otra área de Advarra.',
@@ -168,7 +184,7 @@ const walk = root => {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   while (w.nextNode()) text(w.currentNode);
 };
-document.querySelectorAll('[aria-label],img[alt]').forEach(e => ['aria-label', 'alt'].forEach(a => { const v = e.getAttribute(a); if (v && Object.hasOwn(ES, v)) attrs.push([e, a, v]); }));
+document.querySelectorAll('[aria-label],img[alt],[placeholder]').forEach(e => ['aria-label', 'alt', 'placeholder'].forEach(a => { const v = e.getAttribute(a); if (v && Object.hasOwn(ES, v)) attrs.push([e, a, v]); }));
 
 const redraw = [], btn = document.querySelector('#lang');
 const apply = () => {
