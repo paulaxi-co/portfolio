@@ -13,8 +13,8 @@ const COPY = {
     ['Utilisphere is the core platform for utility operations. I worked on wireframes and prototypes to bring its modules together.', 'Tap the network to send a signal.'],
     ['DigTix handles excavation tickets. I supported clearer flows, so requests are easier to track.', 'Tap to dig. Mind the buried cable.'],
     ['Training helps clients learn the platform. I helped break text-heavy lessons into lighter steps.', 'Tap to take the next step.']],
-  2: [['CIRBI covers regulatory management and ethics review with the IRB. I designed an in-app document editor with permissions and version history.', 'One page changed between versions. Find it.'],
-    ['Site ID helps teams find, evaluate and choose research centers for a study. I designed a search you can ask in plain language.', 'Nine centers. Ask to narrow them down.']] };
+  2: [['CIRBI covers regulatory management and ethics review. I worked on documentation, personas and mockups, including a document editor.', 'One page changed between versions. Find it.'],
+    ['Site ID helps teams choose research centers for a study. I made its advanced search easier, with filters by metric and plain language.', 'Nine centers. Ask to narrow them down.']] };
 const mode = { 1: 0, 2: 0 }, said = { 1: [], 2: [] };
 const sec = i => $(`[data-s="${i}"]`), tell = (i, t) => { $('[data-play]', sec(i)).textContent = t; if (said[i]) said[i][mode[i]] = t; };
 const setMode = (i, m) => { mode[i] = m; const s = sec(i); $$('[data-tabs] button', s).forEach((b, k) => b.setAttribute('aria-pressed', k === m)); $('[data-txt]', s).textContent = COPY[i][m][0]; $('[data-play]', s).textContent = said[i][m] || COPY[i][m][1]; $$('[data-m]', s).forEach(e => e.hidden = +e.dataset.m !== m || e.dataset.gone); };
