@@ -325,7 +325,7 @@ const secs = []; $$('[data-s]').forEach(e => { secs[+e.dataset.s] = e; }); let g
  = [], W, H;
 // on narrow screens the intro box sizes itself to the gap between the title and the paragraph, in any language
 let fit = { s: .82, y: -1.2 };
-const fitHero = () => { const p = $('#top .pin').getBoundingClientRect().top, a = $('#top h1').getBoundingClientRect().bottom - p, b = $('#top .lo p').getBoundingClientRect().top - p, full = .242 * H, h = clamp(b - a - 28, .13 * H, full), end = Math.min((a + b + h) / 2, b - 12); fit = { s: .82 * h / full, y: -1.2 + (.818 * H - end) / H * 2 * Math.tan(cam.fov * Math.PI / 360) * 12.6 }; };
+const fitHero = () => { const p = $('#top .pin').getBoundingClientRect().top, a = $('#top h1').getBoundingClientRect().bottom - p, b = $('#top .lo p').getBoundingClientRect().top - p, full = .242 * H, h = clamp(b - a - 56, .13 * H, Math.max(full, Math.min(.36 * H, .62 * W))), end = Math.min((a + b + h) / 2, b - 12); fit = { s: .82 * h / full, y: -1.2 + (.818 * H - end) / H * 2 * Math.tan(cam.fov * Math.PI / 360) * 12.6 }; };
 new MutationObserver(() => small && fitHero()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 const measure = () => { W = innerWidth; H = innerHeight; small = W < 761; R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); geo = secs.map(s => ({ t: s.getBoundingClientRect().top + scrollY, h: s.offsetHeight, r: s.classList.contains('r') })); if (small) fitHero(); };
 addEventListener('resize', measure); new ResizeObserver(measure).observe(document.body);
