@@ -52,6 +52,10 @@ const ES = {
   'Conflict solved. The vet moves to 11:30.': 'Cruce resuelto. La veterinaria pasa a las 11:30.',
   // route
   'The route so far': 'La ruta hasta ahora',
+  'View my CV': 'Ver mi CV',
+  'Download PDF': 'Descargar PDF',
+  'Clinical research software for two product teams, from requirements to prototypes. In CIRBI, an in-app document editor for ethics review, with permissions and version history. In Site ID, a natural-language search to find research sites. Also design system components and WCAG 2.1 AA work.': 'Software de investigación clínica para dos equipos de producto, desde los requerimientos hasta los prototipos. En CIRBI, un editor de documentos para la revisión ética, con permisos e historial de versiones. En Site ID, una búsqueda en lenguaje natural para encontrar centros de investigación. También componentes del design system y trabajo de WCAG 2.1 AA.',
+  'Product design with founders and clients, from research and user flows to high-fidelity UI and developer handoff, with some building in Framer too. Clients include Silvr (AI fashion app, website and brand guidelines), Voya AI (AI travel planning) and WOM (telecommunications).': 'Diseño de producto con fundadores y clientes, desde la investigación y los flujos hasta la UI en alta fidelidad y la entrega a desarrollo, y a veces también construyendo en Framer. Entre mis clientes están Silvr (app de moda con IA, sitio web y guía de marca), Voya AI (planeación de viajes con IA) y WOM (telecomunicaciones).',
   'UX/UI Designer, June to December 2026': 'UX/UI Designer, junio a diciembre de 2026',
   'Clinical research software: regulatory review in CIRBI, site selection in Site ID, and WCAG 2.1 AA work on the design system.': 'Software de investigación clínica: revisión regulatoria en CIRBI, selección de centros en Site ID y trabajo de WCAG 2.1 AA en el design system.',
   'UX Strategist, August 2024 to September 2025': 'UX Strategist, agosto de 2024 a septiembre de 2025',
@@ -133,6 +137,7 @@ const ES = {
   // printed on the 3D objects
   'From': 'De', 'This way up': 'Hacia arriba', 'Handle': 'Manéjese', 'with': 'con', 'curiosity': 'curiosidad', 'Protocol': 'Protocolo', 'Entries': 'Entradas', 'Boarding pass': 'Pasabordo', 'Arrived': 'Llegada', 'Departed': 'Salida', 'London': 'Londres', 'Rome': 'Roma', 'Vet': 'Veterinaria', 'Dinner': 'Cena', 'Scene': 'Escena', 'Take': 'Toma', 'Critic: Paula': 'Crítica: Paula', '80s mix, side A': 'Mix 80s, lado A', 'Garage fund': 'Fondo garaje', 'Balance: brave': 'Saldo: valiente'
 };
+Object.assign(ES, window.PAGE_ES || {}); // project pages bring their own Spanish
 const WEAR = { 'Coat': 'Abrigo', 'Bag': 'Bolso', 'Jeans': 'Jeans', 'Boots': 'Botas' };
 const ROOM = { 'Groceries': 'Mercado', 'Movie night': 'Noche de pelis', 'Pets': 'Mascotas', 'Home': 'Casa', 'Gas and the car payment': 'Gasolina y cuota del carro' };
 const left = n => +n === 1 ? 'Falta 1.' : `Faltan ${n}.`;
@@ -167,7 +172,7 @@ document.querySelectorAll('[aria-label],img[alt]').forEach(e => ['aria-label', '
 
 const redraw = [], btn = document.querySelector('#lang');
 const apply = () => {
-  document.documentElement.lang = lang; document.title = lang === 'es' ? 'Desempaca a Paula Mantilla' : title;
+  document.documentElement.lang = lang; document.title = lang === 'es' ? window.PAGE_TITLE_ES || title : title;
   texts.forEach((_, n) => { if (!n.isConnected) texts.delete(n); });
   walk(document.body); attrs.forEach(([e, a, v]) => e.setAttribute(a, lang === 'es' ? ES[v] : v));
   btn.firstElementChild.textContent = lang === 'es' ? 'EN' : 'ES'; btn.lang = lang === 'es' ? 'en' : 'es'; btn.setAttribute('aria-label', lang === 'es' ? 'EN, view in English' : 'ES, ver en español');
