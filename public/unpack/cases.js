@@ -1,5 +1,6 @@
 // Case studies shown in the viewer. Each group is a tab: [label, [[image, caption], ...]].
 // A third value draws a frame: 'phone', 'phone scroll' (a long screen, with name-top.jpg and name-nav.jpg as its fixed bars), 'tv', or 'web' for a browser window. Mockups and documents need none.
+// 'web scroll' takes a fourth value, the scrolling area in percent, and a name-long.jpg image that moves inside it.
 // To add a design system, add a group called 'Design system'.
 const ASSETS = '/unpack/';
 const CASES = {
@@ -14,6 +15,15 @@ const CASES = {
       ['Land, where I went deepest', 'Land manages land rights and relationships with property owners. I helped turn dense, repetitive screens into cleaner layouts: more than 20 of them, reviewed every week with account managers, customer service and developers.'],
       ['The rest of the platform', 'I contributed wireframes and prototypes to Utilisphere, supported clearer ticket flows in DigTix, and worked on mockups and documentation for Training.']],
     link: ['Visit Irth', 'https://irthsolutions.com/'] },
+  advarra: { title: 'Clinical research, one clear step at a time', meta: 'Advarra. UX/UI Designer, CIRBI and Site ID. Screens show sample data.', bg: '#eef3f6', stage: '#d9e3ea',
+    groups: [
+      ['Site ID', [['adv-search.jpg', 'Start with filters', 'web'], ['adv-describe.jpg', 'Or describe the sites you need, in your own words', 'web scroll', [0, 7.75, 100, 92.25]], ['adv-review.jpg', 'Check how the search understood you, before running it', 'web scroll', [0, 8.667, 100, 91.333]], ['adv-results.jpg', 'Investigators and sites that match, side by side', 'web'], ['adv-edit-search.jpg', 'Adjust the search without losing the results', 'web scroll', [21.719, 17.75, 57.031, 64.875]]]],
+      ['CIRBI', [['adv-list.jpg', 'Every protocol in one light table', 'web scroll', [15.238, 8.654, 84.762, 91.346]], ['adv-filters.jpg', 'Filters that show how many results to expect', 'web scroll', [15.238, 8.654, 84.762, 91.346]], ['adv-details.jpg', 'Protocol details open on the side', 'web'], ['adv-log.jpg', 'Activity log: what changed, before and after', 'web scroll', [38.98, 21.635, 61.02, 78.365]], ['adv-materials.jpg', 'Reference materials, grouped by topic', 'web'], ['adv-documents.jpg', 'One group open, with its documents', 'web'], ['adv-edit.jpg', 'Editing a document without leaving the platform', 'web'], ['adv-thread.jpg', 'Conversations with the review board, in one thread', 'web scroll', [15.238, 8.654, 84.762, 91.346]], ['adv-download.jpg', 'Know what you are downloading before you do', 'web']]],
+      ['UI patterns', [['adv-ui-site.jpg', 'Site ID: color, buttons, fields and feedback'], ['adv-ui-cirbi.jpg', 'CIRBI: color, buttons, tabs, filters and threads']]]],
+    story: [
+      ['Site ID: say it, then check it', 'Teams planning a study need sites and investigators with the right experience. They can describe what they need in plain language, and the search turns that text into concepts.', 'The key step comes before the results: people decide which concepts are required and which are optional, and see how many sites and investigators each level of precision returns.'],
+      ['CIRBI: documents and decisions that leave a trail', 'CIRBI supports regulatory and ethics review. I designed an in-app editor with permissions, drafts, published versions and a clear way out when two versions collide.', 'I also worked on conversation threads between clients and the review board, and on lighter ways to filter and read long protocol tables.']],
+    link: ['Visit Advarra', 'https://www.advarra.com/'] },
   silvr: { title: 'Shop what you see', meta: 'Silvr. AI fashion discovery on mobile and web.', bg: '#f3f3f5', stage: '#dfe1e6',
     groups: [
       ['App', [['silvr-m-home.jpg', 'Home: trending pieces, brands and shows. Scroll it', 'phone scroll'], ['silvr-m-capture.jpg', 'Capture: point the camera at an outfit', 'phone'], ['silvr-m-items.jpg', 'Six pieces found in one photo', 'phone'], ['silvr-m-item.jpg', 'A match, its price and similar pieces', 'phone'], ['silvr-m-empty.jpg', 'First save: an empty state that shows the way', 'phone'], ['silvr-m-new.jpg', 'Create a collection while saving, without losing the piece', 'phone'], ['silvr-m-profile.jpg', 'The profile, with collections first', 'phone'], ['silvr-m-people.jpg', 'Following, followers and requests in one place', 'phone'], ['silvr-m-share.jpg', 'Share it with a link, no app needed', 'phone']]],
